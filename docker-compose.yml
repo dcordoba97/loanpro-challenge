@@ -1,0 +1,23 @@
+name: loanpro
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: loanpro-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-loanpro}
+      POSTGRES_USER: ${POSTGRES_USER:-loanpro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-loanpro}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-loanpro} -d ${POSTGRES_DB:-loanpro}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

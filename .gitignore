@@ -1,2 +1,22 @@
-# plan from claude
-plan.md/
+# local plan (kept out of repo)
+plan.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Sub-project ignores (api/ and web/ ship their own .gitignore when scaffolded)
