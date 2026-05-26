@@ -8,8 +8,14 @@ use App\Channels\EmailChannelSender;
 use App\Channels\PushChannelSender;
 use App\Channels\SmsChannelSender;
 use App\Domain\Contracts\ChannelSelectionStrategyInterface;
+use App\Domain\Contracts\MessageRepositoryInterface;
+use App\Domain\Contracts\NotificationLogRepositoryInterface;
+use App\Domain\Contracts\UserProviderInterface;
 use App\Domain\Services\ChannelSenderFactory;
 use App\Domain\Strategy\IntersectSubscribedChannelsStrategy;
+use App\Repositories\EloquentMessageRepository;
+use App\Repositories\EloquentNotificationLogRepository;
+use App\Repositories\EloquentUserProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Psr\Log\LoggerInterface;
@@ -41,6 +47,10 @@ final class DomainServiceProvider extends ServiceProvider
             // Wire per-category restrictions here when product requires them.
             return new IntersectSubscribedChannelsStrategy();
         });
+
+        $this->app->bind(MessageRepositoryInterface::class, EloquentMessageRepository::class);
+        $this->app->bind(NotificationLogRepositoryInterface::class, EloquentNotificationLogRepository::class);
+        $this->app->bind(UserProviderInterface::class, EloquentUserProvider::class);
     }
 
     private function bindChannelSenders(): void
