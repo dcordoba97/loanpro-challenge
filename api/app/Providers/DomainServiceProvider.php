@@ -7,7 +7,9 @@ namespace App\Providers;
 use App\Channels\EmailChannelSender;
 use App\Channels\PushChannelSender;
 use App\Channels\SmsChannelSender;
+use App\Domain\Contracts\ChannelSelectionStrategyInterface;
 use App\Domain\Services\ChannelSenderFactory;
+use App\Domain\Strategy\IntersectSubscribedChannelsStrategy;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Psr\Log\LoggerInterface;
@@ -32,6 +34,12 @@ final class DomainServiceProvider extends ServiceProvider
 
         $this->app->singleton(ChannelSenderFactory::class, function (Application $app): ChannelSenderFactory {
             return new ChannelSenderFactory($app->tagged('channel.senders'));
+        });
+
+        $this->app->singleton(ChannelSelectionStrategyInterface::class, function (): ChannelSelectionStrategyInterface {
+            // Empty allow-list = every category accepts every channel.
+            // Wire per-category restrictions here when product requires them.
+            return new IntersectSubscribedChannelsStrategy();
         });
     }
 
