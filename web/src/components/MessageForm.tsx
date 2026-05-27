@@ -14,6 +14,7 @@ type FieldErrors = Record<string, string[]>
 
 export function MessageForm({ onSubmitted }: MessageFormProps) {
   const [categories, setCategories] = useState<Category[]>([])
+  const [categoriesLoading, setCategoriesLoading] = useState<boolean>(true)
   const [categoriesError, setCategoriesError] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState<string>('')
   const [body, setBody] = useState<string>('')
@@ -30,12 +31,14 @@ export function MessageForm({ onSubmitted }: MessageFormProps) {
       .then(({ data }) => {
         if (!cancelled) {
           setCategories(data)
+          setCategoriesLoading(false)
         }
       })
       .catch((e: unknown) => {
         if (cancelled) return
         const message = e instanceof Error ? e.message : 'Failed to load categories'
         setCategoriesError(message)
+        setCategoriesLoading(false)
       })
 
     return () => {
@@ -122,12 +125,14 @@ export function MessageForm({ onSubmitted }: MessageFormProps) {
           name="category_id"
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          disabled={submitting || categories.length === 0}
+          disabled={submitting || categoriesLoading || categories.length === 0}
           aria-invalid={fieldErrorOf('category_id') !== null}
           aria-describedby={fieldErrorOf('category_id') !== null ? 'message-category-error' : undefined}
           style={inputStyle}
         >
-          <option value="">Select a category…</option>
+          <option value="">
+            {categoriesLoading ? 'Loading categories…' : 'Select a category…'}
+          </option>
           {categories.map((c) => (
             <option key={c.id} value={String(c.id)}>
               {c.name}
@@ -169,7 +174,7 @@ export function MessageForm({ onSubmitted }: MessageFormProps) {
 
       <button
         type="submit"
-        disabled={submitting || categories.length === 0}
+        disabled={submitting || categoriesLoading || categories.length === 0}
         style={buttonStyle}
       >
         {submitting ? 'Sending…' : 'Send'}
